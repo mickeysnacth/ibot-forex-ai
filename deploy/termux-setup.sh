@@ -15,7 +15,9 @@ set -eu
 REPO_URL="${REPO_URL:-https://github.com/mickeysnacth/ibot-forex-ai.git}"
 APP_DIR="${APP_DIR:-/root/ibot-forex-ai}"
 TERMUX_HOME="${HOME:-/data/data/com.termux/files/home}"
-INNER="/tmp/ibot-termux-inner.sh"
+TMP_ROOT="${TMPDIR:-$PREFIX/tmp}"
+mkdir -p "$TMP_ROOT"
+INNER="$TMP_ROOT/ibot-termux-inner.sh"
 
 echo "[1/5] Installing Termux packages (proot-distro, git)..."
 pkg update -y >/dev/null 2>&1 || true

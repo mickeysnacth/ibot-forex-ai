@@ -278,6 +278,7 @@ Notes:
 - Data (SQLite DB, JWT secret, models) lives in `/root/ibot-forex-ai/data` and `/root/ibot-forex-ai/models` inside the Ubuntu rootfs and persists across restarts.
 - The iBOT Android APK (`com.ibot.forexai`) defaults to `http://127.0.0.1:8000` and works with the Termux server; for public access run `cloudflared` inside Termux and paste the HTTPS URL in the app's **Server** dialog.
 - To update later, `~/start-ibot.sh` pulls `main` automatically (or run `proot-distro login ubuntu -- bash -lc 'cd /root/ibot-forex-ai && git pull'`).
+- The installer script is syntax-checked and its Python/import steps are verified in a Linux proot environment, but it has not been executed inside the Termux app itself in this environment; report any error line if a Termux/Android quirk shows up.
 
 ## Known limitations
 

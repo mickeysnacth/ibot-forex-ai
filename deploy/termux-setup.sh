@@ -53,7 +53,7 @@ if [ ! -x .venv/bin/python ]; then
 fi
 
 echo "[ubuntu] verifying imports..."
-(cd backend && ../.venv/bin/python - <<'PY'
+(cd backend && "$APP_DIR/.venv/bin/python" - <<'PY'
 import fastapi, uvicorn, sqlalchemy, pydantic, numpy, joblib, jwt, httpx  # noqa: F401
 from app.config import settings  # noqa: F401
 print("imports OK; data_dir=", settings.data_dir, "models_dir=", settings.models_dir)

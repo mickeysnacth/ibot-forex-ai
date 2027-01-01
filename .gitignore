@@ -1,0 +1,18 @@
+# secrets / local config
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# runtime data (keep the bundled sample CSVs, ignore generated files)
+data/ibot.db*
+data/.jwt_secret
+models/*.joblib
+models/*.json
+
+# frontend
+frontend/node_modules/
+frontend/dist/

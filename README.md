@@ -259,6 +259,26 @@ Free-plan caveats: the service sleeps after ~15 minutes without traffic (first r
 
 To expose the server running on your own machine without opening ports, run a tunnel such as `cloudflared tunnel --url http://127.0.0.1:8000` (quick tunnel, random `https://*.trycloudflare.com` URL that changes on restart) or a named tunnel with your own domain. The machine must stay online and the tunnel must be running; Cloudflare does not run the Python backend itself on the free plan.
 
+### Running on the phone with Termux (free, no cloud, no PC)
+
+The server can run on the Android phone itself, independent of AndCode, using [Termux](https://f-droid.org/packages/com.termux/) (install from **F-Droid**, not the Play Store):
+
+```sh
+# inside the Termux app
+curl -fsSL -o termux-setup.sh https://raw.githubusercontent.com/mickeysnacth/ibot-forex-ai/main/deploy/termux-setup.sh
+bash termux-setup.sh
+~/start-ibot.sh
+```
+
+`deploy/termux-setup.sh` installs `proot-distro` + git in Termux, creates an Ubuntu rootfs, installs Python 3 + requirements inside it, clones `https://github.com/mickeysnacth/ibot-forex-ai` to `/root/ibot-forex-ai`, and writes `~/start-ibot.sh` (which takes a wake-lock, pulls the latest code and runs `run.sh` on port 8000). The frontend is committed under `frontend/dist/`, so Node is not needed on the phone.
+
+Notes:
+- Stop any other iBOT server on port 8000 first (e.g. the AndCode session). Use `PORT=8001 ~/start-ibot.sh` and set the APK's **Server** to `http://127.0.0.1:8001` if you need another port.
+- Disable Android battery optimization for Termux and keep the wake-lock notification; closing Termux or rebooting stops the server.
+- Data (SQLite DB, JWT secret, models) lives in `/root/ibot-forex-ai/data` and `/root/ibot-forex-ai/models` inside the Ubuntu rootfs and persists across restarts.
+- The iBOT Android APK (`com.ibot.forexai`) defaults to `http://127.0.0.1:8000` and works with the Termux server; for public access run `cloudflared` inside Termux and paste the HTTPS URL in the app's **Server** dialog.
+- To update later, `~/start-ibot.sh` pulls `main` automatically (or run `proot-distro login ubuntu -- bash -lc 'cd /root/ibot-forex-ai && git pull'`).
+
 ## Known limitations
 
 - Yahoo quotes are delayed/indicative and spreads are modeled; do not treat them as tradable prices.

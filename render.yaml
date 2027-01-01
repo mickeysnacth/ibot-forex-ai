@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: ibot-forex-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_DIR
+        value: /var/data
+      - key: MODELS_DIR
+        value: /var/data/models
+      - key: SAMPLE_DIR
+        value: /app/data/sample_ohlcv
+      - key: ALLOW_LIVE_TRADING
+        value: "false"
+      - key: MARKET_DATA_PROVIDER
+        value: auto

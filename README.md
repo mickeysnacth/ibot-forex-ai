@@ -237,6 +237,28 @@ Broker credentials and secrets from `.env` are read from the environment only; t
 
 The server speaks plain HTTP. If you expose it beyond your machine or LAN, put it behind HTTPS (reverse proxy with TLS) so passwords and tokens are not sent in clear text. The built-in CSP allows only same-origin scripts and API/WebSocket connections, and `style-src 'unsafe-inline'` (needed for inline SVG chart styles).
 
+### Docker
+
+`Dockerfile` builds the frontend with Node and runs the FastAPI server (serving the built UI) on Python 3.13 with `uvicorn --proxy-headers`:
+
+```sh
+docker build -t ibot-forex-ai .
+docker run -p 8000:8000 -v ibot-data:/var/data -e JWT_SECRET="$(openssl rand -base64 48)" ibot-forex-ai
+# -> http://127.0.0.1:8000
+```
+
+The image writes its SQLite DB, `.jwt_secret` fallback and trained models under `/var/data` (env `DATA_DIR=/var/data`, `MODELS_DIR=/var/data/models`); mount a volume there to persist accounts and models. Set `PORT` to change the listen port. Secrets (`JWT_SECRET`, any `METAAPI_*`/`MT5_*`) are read from the environment only. `.dockerignore` keeps `.env`, the local DB, venv and `node_modules` out of the image.
+
+### Render (one-click blueprint)
+
+`render.yaml` defines a Docker web service (`plan: free`, region Frankfurt, health check `/api/health`, generated `JWT_SECRET`, `ALLOW_LIVE_TRADING=false`). In Render: **New → Blueprint**, pick this GitHub repo, Apply. Render builds the Dockerfile and gives you an `https://ibot-forex-ai.onrender.com` URL (or similar).
+
+Free-plan caveats: the service sleeps after ~15 minutes without traffic (first request takes ~30–60 s to wake), and there is no persistent disk on the free plan — accounts, trades and trained models are lost whenever the service restarts/redeploys. To keep them, upgrade the instance and add a Render Disk mounted at `/var/data` (the env vars in `render.yaml` already point the DB/models there). The free instance has 512 MB RAM; the bundled NumPy ML training runs within that but avoid large parallel requests. Live trading stays disabled unless you explicitly set `ALLOW_LIVE_TRADING=true`.
+
+### Cloudflare Tunnel (no cloud server)
+
+To expose the server running on your own machine without opening ports, run a tunnel such as `cloudflared tunnel --url http://127.0.0.1:8000` (quick tunnel, random `https://*.trycloudflare.com` URL that changes on restart) or a named tunnel with your own domain. The machine must stay online and the tunnel must be running; Cloudflare does not run the Python backend itself on the free plan.
+
 ## Known limitations
 
 - Yahoo quotes are delayed/indicative and spreads are modeled; do not treat them as tradable prices.
